@@ -1,0 +1,25 @@
+# Activer la réécriture d'URL
+RewriteEngine On
+
+# Forcer HTTPS (décommenter après activation SSL)
+# RewriteCond %{HTTPS} off
+# RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Rediriger toutes les requêtes vers index.html SAUF les fichiers/dossiers existants
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_URI} !^/backend/
+RewriteRule ^(.*)$ /index.html [L]
+
+# CORS pour l'API
+<IfModule mod_headers.c>
+    Header set Access-Control-Allow-Origin "*"
+    Header set Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
+    Header set Access-Control-Allow-Headers "Content-Type, Authorization"
+</IfModule>
+
+# Protection des fichiers sensibles
+<FilesMatch "(database\.php|\.env)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>

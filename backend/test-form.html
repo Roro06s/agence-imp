@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Test API Contact</title>
+    <style>
+        body { 
+            font-family: Arial; 
+            max-width: 600px; 
+            margin: 50px auto; 
+            padding: 20px;
+            background: #1a1a1a;
+            color: white;
+        }
+        input, textarea, select { 
+            width: 100%; 
+            padding: 10px; 
+            margin: 10px 0;
+            background: #2a2a2a;
+            border: 1px solid #D4AF37;
+            color: white;
+            border-radius: 5px;
+        }
+        button { 
+            background: #D4AF37; 
+            color: black; 
+            padding: 15px 30px; 
+            border: none; 
+            cursor: pointer;
+            font-weight: bold;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        button:hover { 
+            background: #CF9642; 
+        }
+        #result { 
+            margin-top: 20px; 
+            padding: 15px; 
+            background: #2a2a2a; 
+            border-radius: 5px;
+            border-left: 4px solid #D4AF37;
+        }
+        .success { border-left-color: #4CAF50; }
+        .error { border-left-color: #ff4444; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test API Contact</h1>
+    
+    <form id="contactForm">
+        <input type="text" name="nom" placeholder="Nom complet" required>
+        <input type="email" name="email" placeholder="Email" required>
+        <input type="tel" name="telephone" placeholder="Téléphone (optionnel)">
+        <input type="text" name="entreprise" placeholder="Entreprise (optionnel)">
+        
+        <select name="service" required>
+            <option value="">-- Sélectionner un service --</option>
+            <option value="Audit & Stratégie Digitale">Audit & Stratégie</option>
+            <option value="Création & Design">Création & Design</option>
+            <option value="Développement d'Applications">Développement</option>
+            <option value="Intelligence Artificielle">IA</option>
+            <option value="SEO & SEA">SEO & SEA</option>
+            <option value="Marketing Digital">Marketing</option>
+            <option value="Formations Professionnelles">Formations</option>
+            <option value="Accompagnement Premium">Premium</option>
+        </select>
+        
+        <textarea name="message" rows="5" placeholder="Votre message (min 10 caractères)" required></textarea>
+        
+        <button type="submit">📤 Envoyer le test</button>
+    </form>
+    
+    <div id="result"></div>
+    
+    <script>
+        document.getElementById('contactForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Récupérer les données du formulaire
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            
+            // Afficher un loader
+            document.getElementById('result').innerHTML = '⏳ Envoi en cours...';
+            
+            try {
+                // Appeler l'API
+                const response = await fetch('http://localhost/agence-imp/backend/api/contact.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                // Afficher le résultat
+                const resultDiv = document.getElementById('result');
+                resultDiv.className = result.success ? 'success' : 'error';
+                
+                if (result.success) {
+                    resultDiv.innerHTML = `
+                        <h3>✅ Succès !</h3>
+                        <p>${result.message}</p>
+                        <p><strong>ID créé :</strong> ${result.data.id}</p>
+                    `;
+                    e.target.reset(); // Vider le formulaire
+                } else {
+                    resultDiv.innerHTML = `
+                        <h3>❌ Erreur</h3>
+                        <p>${result.message}</p>
+                        ${result.data ? `<ul>${result.data.map(err => `<li>${err}</li>`).join('')}</ul>` : ''}
+                    `;
+                }
+                
+            } catch (error) {
+                document.getElementById('result').innerHTML = `
+                    <h3>❌ Erreur réseau</h3>
+                    <p>${error.message}</p>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>
+```
+
+---
+
+## 🚀 **Comment utiliser le fichier de test :**
+
+1. **Crée** `backend/test-form.html` avec le code ci-dessus
+2. **Ouvre** dans ton navigateur : `http://localhost/agence-imp/backend/test-form.html`
+3. **Remplis** le formulaire
+4. **Clique** "Envoyer le test"
+5. **Regarde** le résultat en bas !
+
+---
+
+## ✅ **Si ça marche :**
+
+Tu verras :
+```
+✅ Succès !
+Votre message a été envoyé avec succès ! Nous vous recontacterons sous 24h.
+ID créé : 1
